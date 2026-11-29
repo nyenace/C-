@@ -4,6 +4,7 @@
 #include <map>
 #include <cctype>
 #include <algorithm>
+#include <set>
 
 
 int main() {
@@ -14,40 +15,49 @@ int main() {
         std::cout << "Datei konnte nicht geoeffnet werden!" << std::endl;
         return 1;
     }
-    // Store words according to their length
+    //a:
+    std::map<char, int> buchstabenStatistik;
+    //b:Store words according to their length
     std::multimap<int, std::string> woerterNachLaenge;
+    // Part b: Prevent duplicate words
+    std::set<std::string> einzigartigeWoerter;
 
     std::string wort;
 
     while (datei >> wort) {
-        // Remove punctuations
-        wort.erase(
-                std::remove_if(wort.begin(), wort.end(), [](unsigned char c) {
-                    return std::ispunct(c);
-                }),
-                wort.end()
-        );
-
+        std::string saubereswort;
         // convert to Lowercase
-        for (char &zeichen: wort) {
-            zeichen = std::tolower(static_cast<unsigned char>(zeichen));
-        }
-        // insert only non-empty words -> to avoid empty words like this {0, ""} to be stored in multimap
-        // example in { Die Glocke ! Das Haus } when ! is removed
+        for (unsigned char zeichen: wort) {
+            zeichen = std::tolower(zeichen);
 
-//        if (!wort.empty()) {
-//            woerterNachLaenge.insert({wort.length(), wort});
-//        }
-
-        if(wort.length() > 0){
-            woerterNachLaenge.insert({wort.length(), wort});
+            // makes sure zeichen( letter) is an alphabet
+            if (std::isalpha(zeichen)){
+                //count every buchstabe(letter)
+                buchstabenStatistik[zeichen]++;
+                // collect letters to be used for (b)
+                saubereswort += zeichen;
+            }
         }
 
+
+        /** avoid collecting duplicated words */
+        // make sure we start from words with a length of at least 2
+        // 2 line checks if the word exist already before inserting into the multimap
+        if(saubereswort.length() >= 2) {
+            if(einzigartigeWoerter.insert(saubereswort).second){
+                woerterNachLaenge.insert({saubereswort.length(), saubereswort});
+            }
+        }
     }
     datei.close();
+    // Part a: Häufigkeit von buchstaben
+    std::cout << "BuchstabenHaeufigkeit: " <<std::endl;
 
-
-    // Print table for word lengths 2 to 20
+    for(const auto& [buchstabe, anzahl]: buchstabenStatistik) {
+        std::cout << buchstabe << " : "
+                  << anzahl <<std::endl;
+    }
+    //b) Print table for word lengths 2 to 20
     std::cout << "\nWord length | Number of words\n";
     std::cout << "-----------------------------\n";
 
