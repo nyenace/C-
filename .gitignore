@@ -1,0 +1,17 @@
+# CLion configuration
+.idea/
+
+# CMake files
+CMakeLists.txt
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Compiled files
+*.exe
+*.o
+*.obj
+
+# Test files
+glocke
+buergschaft
